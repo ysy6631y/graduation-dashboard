@@ -69,11 +69,13 @@ test('glass loading workspace stays responsive, respects reduced motion and reso
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
     await page.emulateMedia({reducedMotion:'reduce'});
-    assert.equal(await page.locator('.skeleton').first().evaluate(el=>getComputedStyle(el,'::after').animationName),'none');
+    assert.equal(await page.locator('.project').first().evaluate(el=>getComputedStyle(el,'::after').animationName),'none');
+    assert.equal(await page.locator('.skeleton-project-panel').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
     release();await page.locator('#app:not(.is-loading)').waitFor();
     assert.equal(await page.locator('#app').getAttribute('aria-busy'),'false');
     assert.equal(await page.locator('.skeleton').count(),0);
     assert.equal(await page.locator('h1').innerText(),'Workspace');
+    assert.match(await page.locator('.material-card').first().evaluate(el=>getComputedStyle(el).backdropFilter),/blur/);
   }finally{release();await page.close()}
 });
 

@@ -42,34 +42,45 @@
   .skeleton::after { display: none; }
 }
 
-/* The loading workspace carries the same mint/lilac light as the entry screen. */
-html:has(#app.is-loading), body:has(#app.is-loading) { background: #edf1ef; }
-body:has(#app.is-loading) { padding: 0; }
-#app.is-loading {
+/* Approved soft glass treatment shared by loading and populated workspaces. */
+html:has(#app:not(.auth-screen)), body:has(#app:not(.auth-screen)) { background: #fafbfa; }
+body:has(#app:not(.auth-screen)) { padding: 0; }
+#app:not(.auth-screen) {
   width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: 0;
   border: 0; border-radius: 0; box-shadow: none;
-  background: radial-gradient(ellipse at 8% 95%, #d3e5df 0, transparent 60%),
-    radial-gradient(ellipse at 95% 0%, #e6dff0 0, transparent 60%), #edf1ef;
+  background: radial-gradient(ellipse at 4% 96%, rgba(214,233,223,.34), transparent 62%),
+    radial-gradient(ellipse at 96% 2%, rgba(231,224,243,.28), transparent 60%), #fafbfa;
 }
-#app.is-loading > header { background: rgba(255,255,255,.28); border-color: rgba(255,255,255,.4); border-radius: 0; }
-#app.is-loading > main { background: transparent; border-radius: 0; }
-#app.is-loading .project, #app.is-loading .material-card {
-  background: rgba(255,255,255,.38);
-  border: 1px solid rgba(255,255,255,.72);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.68), 0 12px 32px rgba(62,82,74,.045);
-  -webkit-backdrop-filter: blur(20px) saturate(115%);
-  backdrop-filter: blur(20px) saturate(115%);
+#app:not(.auth-screen) > header { background: rgba(255,255,255,.46); border-color: rgba(225,232,227,.48); border-radius: 0; }
+#app:not(.auth-screen) > main { background: transparent; border-radius: 0; }
+#app:not(.auth-screen) .project, #app:not(.auth-screen) .material-card {
+  background: rgba(255,255,255,.42);
+  border: 1px solid rgba(255,255,255,.88);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 28px rgba(58,79,68,.035);
+  -webkit-backdrop-filter: blur(16px) saturate(110%);
+  backdrop-filter: blur(16px) saturate(110%);
 }
-#app.is-loading .project-header { background: rgba(230,222,246,.38); border-bottom: 1px solid rgba(255,255,255,.5); }
-#app.is-loading .room .project-header { background: rgba(217,237,226,.4); }
-#app.is-loading .skeleton { background: rgba(255,255,255,.35); }
-#app.is-loading .skeleton-summary { background: rgba(255,255,255,.46); }
+#app:not(.auth-screen) .project .task, #app:not(.auth-screen) .project .add-inline { background: transparent; }
+#app:not(.auth-screen) .project-header { background: rgba(230,222,246,.28); }
+#app:not(.auth-screen) .room .project-header { background: rgba(219,238,229,.3); }
+#app:not(.auth-screen) .shell-rail { background: transparent; }
+/* Keep space for incoming content without a white panel inside each card. */
+#app.is-loading .skeleton { background: transparent; }
+#app.is-loading .skeleton::after { display: none; }
+#app.is-loading .project, #app.is-loading .material-card { position: relative; overflow: hidden; }
+#app.is-loading .project::after, #app.is-loading .material-card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.28) 50%, transparent 70%);
+  transform: translateX(-100%); animation: workspace-shimmer 2.6s ease-in-out infinite;
+}
 #app.is-loading .loading-caption { color: #5e726c; }
 @media (max-width:600px) {
-  #app.is-loading { padding: 0; }
+  #app:not(.auth-screen) .shell-rail { top: 14px; left: 14px; }
   #app.is-loading > header { height: 56px; }
-  #app.is-loading .shell-rail { top: 14px; left: 14px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #app.is-loading .project::after, #app.is-loading .material-card::after { animation: none; display: none; }
 }
 @media (prefers-reduced-transparency:reduce) {
-  #app.is-loading .project, #app.is-loading .material-card { background: #f4f6f5; backdrop-filter: none; -webkit-backdrop-filter:none; }
+  #app:not(.auth-screen) .project, #app:not(.auth-screen) .material-card { background: #f4f6f5; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
