@@ -51,22 +51,29 @@ async function add(page, data, selector = '[data-add]') {
   await finish(page);
 }
 
-test('initial loading ring is centered, text-free and respects reduced motion until data arrives',async()=>{
+test('glass loading workspace stays responsive, respects reduced motion and resolves to saved data',async()=>{
   await reset();const page=await browser.newPage({viewport:{width:1366,height:768}});let release;
   const gate=new Promise(resolve=>{release=resolve});
+  await page.route(/^https:\/\/fonts\./,r=>r.abort());
   await page.route(base+'/api/workspace',async route=>{await gate;await route.continue()});
   try{
-    const navigation=page.goto(base);const ring=page.locator('.loading-ring');await ring.waitFor();
-    const box=await ring.boundingBox();
-    assert.equal(box.width,24);assert.equal(box.height,24);
-    assert.ok(Math.abs(box.x+box.width/2-683)<1);assert.ok(Math.abs(box.y+box.height/2-384)<1);
-    assert.equal(await page.locator('.initial-loader').innerText(),'');
-    assert.equal(await page.locator('.initial-loader img').count(),0);
-    assert.equal(await ring.evaluate(el=>getComputedStyle(el).animationName),'workspace-ring-spin');
+    await page.goto(base,{waitUntil:'domcontentloaded'});await page.locator('#app.is-loading').waitFor();
+    assert.equal(await page.locator('#app').getAttribute('aria-busy'),'true');
+    assert.equal(await page.locator('.skeleton-project-panel').count(),2);
+    assert.equal(await page.locator('.skeleton-material-panel').count(),2);
+    assert.match(await page.locator('#app').evaluate(el=>getComputedStyle(el).backgroundImage),/radial-gradient/);
+    assert.match(await page.locator('.project').first().evaluate(el=>getComputedStyle(el).backdropFilter),/blur/);
+    assert.equal(await page.locator('#loadingStatus').getAttribute('role'),'status');
+    for(const width of [1366,390,320]){
+      await page.setViewportSize({width,height:844});
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
     await page.emulateMedia({reducedMotion:'reduce'});
-    assert.equal(await ring.evaluate(el=>getComputedStyle(el).animationName),'none');
-    release();await navigation;await page.locator('.team-profiles').waitFor();
-    assert.equal(await page.locator('.initial-loader').count(),0);
+    assert.equal(await page.locator('.skeleton').first().evaluate(el=>getComputedStyle(el,'::after').animationName),'none');
+    release();await page.locator('#app:not(.is-loading)').waitFor();
+    assert.equal(await page.locator('#app').getAttribute('aria-busy'),'false');
+    assert.equal(await page.locator('.skeleton').count(),0);
+    assert.equal(await page.locator('h1').innerText(),'Workspace');
   }finally{release();await page.close()}
 });
 

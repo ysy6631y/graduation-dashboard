@@ -2,6 +2,7 @@ import {createBudgetUI} from './budget-ui.mjs';
 import {createWorkspaceClient} from './client.mjs';
 import {changedFields, equal, mergeWorkspace, validWorkspace, safeURL, showTaskOnHome, WorkspaceConflict, emptyWorkspace} from './workspace-core.mjs';
 const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const loadingMarkup=$('#app').innerHTML;
 const projects=['리비두비','룸'];let state={tasks:[],events:[],links:{},revision:0},view='홈',filter='미완료',taskProject='',person='',menu=false,busy=false;
 const team=['이유진','임다혜','윤서영','강주원'];
 let activeMember='';
@@ -268,19 +269,32 @@ function loginScreen() {
   });
 }
 async function load() {
+  stopSubscription?.();stopSubscription=null;
+  const app=$('#app');app.className='is-loading';app.setAttribute('aria-busy','true');app.innerHTML=loadingMarkup;
+  const slowTimer=setTimeout(()=>{const status=$('#loadingStatus');if(status)status.textContent='연결이 조금 늦어지고 있어요. 잠시만 기다려주세요.'},8000);
+  let timeout;
+  const deadline=new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('연결 시간이 길어지고 있어요. 인터넷 연결을 확인하고 다시 시도해주세요.')),20000)});
+  const preview=location.hostname==='127.0.0.1'||location.hostname==='localhost';
   try {
-    client||=await createWorkspaceClient();
-    if(client.mode==='cloud'&&!await client.identity()){loginScreen();return}
-    const next=await client.read();state=next;$('#app').className='';render();
+    const ready=await Promise.race([(async()=>{
+      client||=await createWorkspaceClient();
+      if(client.mode==='cloud'&&!await client.identity())return null;
+      if(preview&&client.mode==='local'&&new URLSearchParams(location.search).get('preview')==='loading')await new Promise(resolve=>setTimeout(resolve,5000));
+      return client.read();
+    })(),deadline]);
+    if(!ready){loginScreen();return}
+    state=ready;$('#app').className='';render();
+    $('#app > main')?.classList.add('workspace-arrived');
     stopSubscription?.();stopSubscription=client.subscribe?.(()=>refresh());
   }catch(error){
     $('#app').className='auth-screen';
     $('#app').innerHTML=`<main class="auth-card"><h1>작업실에 연결하지 못했어요.</h1><p>${esc(error.message||'연결을 확인해주세요.')}</p><button id="retryConnect">다시 연결</button>${client?.mode==='cloud'&&client.user?'<button id="errorSignOut">이 브라우저에서 나가기</button>':''}</main>`;
+    $('#retryConnect').focus();
     $('#retryConnect').onclick=load;$('#errorSignOut')?.addEventListener('click',async()=>{await client.logout();loginScreen()});
-  }
+  }finally{app.setAttribute('aria-busy','false');clearTimeout(slowTimer);clearTimeout(timeout)}
 }
 async function refresh() {
-  if(!client||busy||$('#dialog').open||(view==='견적 관리'&&budgetUI.isEditing())||(client.mode==='cloud'&&!client.user))return;
+  if(!client||($('#app').classList.contains('is-loading')||$('#app').classList.contains('auth-screen'))||busy||$('#dialog').open||(view==='견적 관리'&&budgetUI.isEditing())||(client.mode==='cloud'&&!client.user))return;
   try{const next=await client.read();if(next.revision>state.revision||renderedDay!==today()){if(next.revision>=state.revision)state=next;render()}syncIndicator()}catch{const el=$('#syncIndicator');if(el){el.textContent='연결 확인 필요';el.dataset.error='true'}}
 }
 const budgetUI=createBudgetUI({getState:()=>state,update,render,modal,toast,esc,icon,mergeWorkspace,safeURL});

@@ -18,7 +18,7 @@ if(anonKey){
 }
 await mkdir('site',{recursive:true});
 await rm('site/usagi-loading.gif',{force:true});
-for(const file of ['index.html','style.css','reference.css','workspace.css','theme.css','budget.css'])await copyFile('public/'+file,'site/'+file);
+for(const file of ['index.html','style.css','reference.css','workspace.css','theme.css','budget.css','loading.css'])await copyFile('public/'+file,'site/'+file);
 await build({entryPoints:['public/app.js'],outdir:'site',bundle:true,format:'esm',platform:'browser',target:'es2022',splitting:true,minify:true,chunkNames:'chunks/[name]-[hash]'});
 await writeFile('site/runtime-config.js','window.WORKSPACE_CONFIG=Object.freeze('+JSON.stringify({url,anonKey})+');\n');
 await writeFile('site/.nojekyll','');
