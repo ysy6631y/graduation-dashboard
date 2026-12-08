@@ -141,3 +141,16 @@
 #app .summary-label { display:flex; align-items:baseline; gap:8px; }
 #app .summary-project { font:inherit; font-weight:600; color:var(--ui-ink); }
 #app .summary-event-date { font:inherit; color:inherit; }
+
+/* Keep the mobile toolbar on a predictable row at every phone width. */
+@media(max-width:700px) {
+  #app .titlebar { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-items:start; }
+  #app .titlebar .toolbar { display:flex; width:100%; min-width:0; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:12px; }
+  #app .titlebar .toolbar #person { width:144px; max-width:calc(100% - 124px); min-width:0; flex:0 1 144px; padding:0 36px 0 14px; background-position:right 12px center; }
+  #app .titlebar .toolbar > button { flex:0 0 auto; }
+}
+
+/* Restore the original work/material balance on wide screens. */
+@media(min-width:1200px) {
+  #app .focus-workspace,#app .workspace-summary { grid-template-columns:minmax(0,2fr) minmax(300px,1fr); gap:24px; }
+}

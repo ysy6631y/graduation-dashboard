@@ -678,3 +678,18 @@ test('flexible task rows preserve full content and first-line controls across pa
   assert.match(await page.locator('#app>header').evaluate(el=>getComputedStyle(el).backdropFilter),/blur\(20px\)/);
   await page.close();
 });
+
+test('phone toolbar stays below title and keeps filter and add action on one line across breakpoint boundaries',async()=>{
+  await reset({tasks:[task('모바일 확인')],events:[review()]});const p=await openPage();
+  for(const width of [320,360,375,390,414,420,430,480,600,700]){
+    await p.setViewportSize({width,height:844});
+    for(const view of ['홈','작업 현황']){
+      await go(p,view);
+      const m=await p.evaluate(()=>{const title=document.querySelector('.titlebar h1').getBoundingClientRect(),select=document.querySelector('#person'),s=select.getBoundingClientRect(),b=document.querySelector('.titlebar [data-add]').getBoundingClientRect(),style=getComputedStyle(select),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');ctx.font=style.font;return{titleBottom:title.bottom,select:s.toJSON(),button:b.toJSON(),overflow:document.documentElement.scrollWidth>innerWidth,textFits:ctx.measureText(select.selectedOptions[0].textContent).width+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)+2<=s.width};});
+      assert.ok(m.select.top>m.titleBottom);assert.equal(m.select.top,m.button.top);assert.equal(m.select.height,44);assert.equal(m.button.height,44);assert.ok(m.button.left-m.select.right>=12);assert.equal(m.textFits,true);assert.equal(m.overflow,false);
+    }
+  }
+  await p.setViewportSize({width:1440,height:1000});await go(p,'홈');
+  const ratio=await p.evaluate(()=>document.querySelector('.review-work').getBoundingClientRect().width/document.querySelector('.work-materials').getBoundingClientRect().width);assert.ok(Math.abs(ratio-2)<.01);
+  await p.close();
+});
