@@ -20,7 +20,7 @@ Supabase 익명 Auth가 브라우저별 세션을 발급하고, DB의 해시 기
 - 자료실: 프로젝트별 Figma·Drive URL 등록·수정·새 창 열기.
 - 설정: 삭제한 항목 복원, 백업 내려받기, 브라우저 접근 해제.
 
-홈은 미완료 우선·마감일순으로 프로젝트당 최대 8개를 표시합니다. 여백·행 간격은 유지하고 카드 높이가 자연스럽게 늘어납니다. 작은 화면에서는 페이지가 스크롤됩니다. 9개 이상이면 ‘더 보기’로 해당 프로젝트의 전체 작업을 엽니다. 선택한 프로젝트에서 작업을 추가하면 프로젝트가 미리 선택됩니다.
+홈은 미완료 우선·마감일순으로 프로젝트당 최대 6개를 표시합니다. 여백·행 간격은 유지하고 카드 높이가 자연스럽게 늘어납니다. 작은 화면에서는 페이지가 스크롤됩니다. 7개 이상이면 ‘더 보기’로 해당 프로젝트의 전체 작업을 엽니다. 선택한 프로젝트에서 작업을 추가하면 프로젝트가 미리 선택됩니다.
 
 작업 추가는 작업명·프로젝트·마감일·복수 담당자를 입력하는 한 가지 방식입니다. 담당자 미정도 가능하며 링크는 선택 항목입니다. 이유진·임다혜·윤서영·강주원의 이름 아바타를 사용합니다. 사진은 임의 생성하지 않습니다. AI 분류·API 키 입력·예시 보기·파일 업로드는 없습니다. 기존 demo 레코드는 보존하되 사용자 화면에서 제외합니다.
 
@@ -66,3 +66,12 @@ DB 작업은 로컬에 로그인한 Supabase CLI를 사용합니다. 초대 키�
 라이브 검사는 로컬의 비공개 `data/cloud-access.json`이 필요합니다. 이 파일과 원본 초대 키·사용자 데이터는 Git에서 제외합니다. macOS에서는 설치된 Chrome, CI에서는 Playwright Chromium을 사용합니다. 상세 결과는 [VALIDATION.md](VALIDATION.md)에 기록합니다.
 
 범위: 한 팀·한 공유 작업실용입니다. 여러 팀 격리, 역할별 권한, 오프라인 자동 저장, iOS Safari 물리 기기 검사는 별도 범위입니다.
+
+## 2026-12-08 UI 개선
+데스크톱은 상단 텍스트 메뉴에서 직접 이동하며, 900px 이하에서는 단일 모바일 서랍을 사용합니다. 홈은 프로젝트당 6개를 요약하고 나머지는 전체 목록으로 연결합니다. 다음 컨펌에 프로젝트명을 표시하고 작업명·보조 정보의 기존 색감은 유지했습니다. 운영 데이터와 시연 데이터는 분리합니다.
+
+### UI detail specifications
+
+`public/details.css` owns the shared finishing tokens for type, controls, task rows and header transparency. The existing font, project palette, page structure and storage rules are retained. The header sticks at 64px with 58% white / 20px blur; text keeps full opacity. Task rows grow with content and keep checkboxes / deadlines on the first title line. Checkbox artwork is 20px inside a 44px label target. Project labels wrap; task names no longer truncate. Missing deadlines display `미정` without changing stored values. Official external-service assets are local files with sources in `public/assets/SOURCES.md`.
+
+Preview renders should stay in memory until approved. `portfolio/scripts/detail-preview.mjs` (outside this checkout) blocks external traffic and all workspace writes; stress fixtures are not saved into the project or production data.

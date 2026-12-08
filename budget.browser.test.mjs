@@ -13,7 +13,7 @@ const url='http://127.0.0.1:4183';
 const state=async()=>(await fetch(url+'/api/workspace')).json();
 const waitFor=async(fn)=>{for(let i=0;i<100;i++){if(await fn())return;await new Promise(r=>setTimeout(r,50))}assert.fail('condition timed out')};
 async function reset(){const before=await state();await fetch(url+'/api/workspace',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision:before.revision,tasks:[],events:[],links:{}})})}
-async function page(width=1366){const p=await browser.newPage({viewport:{width,height:900}});p.setDefaultTimeout(10000);await p.route(/^https:\/\/fonts\./,r=>r.abort());await p.goto(url);await p.getByRole('button',{name:'메뉴 열기',exact:true}).click();await p.locator('.drawer').getByRole('button',{name:'견적 관리',exact:true}).click();return p}
+async function page(width=1366){const p=await browser.newPage({viewport:{width,height:900}});p.setDefaultTimeout(10000);await p.route(/^https:\/\/fonts\./,r=>r.abort());await p.goto(url);if(width>900)await p.locator('.desktop-navigation').getByRole('button',{name:'견적 관리',exact:true}).click();else{await p.getByRole('button',{name:'메뉴 열기',exact:true}).click();await p.locator('.drawer').getByRole('button',{name:'견적 관리',exact:true}).click();}return p}
 async function submit(p){await p.getByRole('button',{name:'저장하기',exact:true}).click();await p.locator('dialog').waitFor({state:'hidden'})}
 async function add(p,title,amount,vendor=''){
   await p.getByRole('button',{name:'＋ 견적 추가',exact:true}).click();await p.locator('[name=title]').fill(title);await p.locator('[name=amount]').fill(String(amount));
@@ -35,7 +35,7 @@ test('flat list: direct edit, confirmed-only total, exclusive selection, cancell
   await check(p,1,false);assert.equal(await total(p),'0원');
   await p.locator('[data-edit-quote]').first().click();await p.locator('[name=confirmed]').check();await submit(p);assert.equal(await total(p),'120,000원');
   await project(p,'리비두비');assert(await p.locator('.budget-empty').isVisible());await add(p,'새 제작물',50000);await check(p,0);assert.equal(await total(p),'50,000원');
-  await project(p,'LUUM');assert.equal(await total(p),'120,000원');await p.reload();await p.getByRole('button',{name:'견적 관리 바로가기',exact:true}).click();assert.equal(await total(p),'120,000원');
+  await project(p,'LUUM');assert.equal(await total(p),'120,000원');await p.reload();await p.locator('.desktop-navigation').getByRole('button',{name:'견적 관리',exact:true}).click();assert.equal(await total(p),'120,000원');
   await deleteQuote(p,0);assert.equal(await total(p),'0원');await p.locator('#toast').getByRole('button',{name:'되돌리기',exact:true}).click();await waitFor(async()=>await total(p)==='120,000원');
   await deleteQuote(p,0);await deleteQuote(p,0);assert(await p.locator('.budget-empty').isVisible());await project(p,'리비두비');assert.equal(await total(p),'50,000원');assert.deepEqual(errors,[]);await p.close();
 });
@@ -47,7 +47,7 @@ test('responsive flat list and keyboard row editing at 320–1366px',async()=>{
     await p.locator('[data-edit-quote]').first().focus();await p.keyboard.press('Enter');await p.locator('dialog[open]').waitFor();assert.equal(await p.locator('dialog').evaluate(e=>e.scrollWidth>e.clientWidth),false);
     assert.equal(await p.locator('[name=title]').getAttribute('aria-describedby'),'quoteNameHint');
     await p.locator('#quoteNameHint').waitFor();
-    await p.screenshot({path:'budget-form-'+width+'.png'});
+    if(process.env.WORKSPACE_QA_SCREENSHOTS==='1') await p.screenshot({path:'budget-form-'+width+'.png'});
     const modalCheck=p.locator('[name=confirmed]');
     await modalCheck.click();assert(await modalCheck.isChecked());
     assert.equal(await modalCheck.evaluate(e=>getComputedStyle(e).outlineStyle),'none');
@@ -61,7 +61,7 @@ test('responsive flat list and keyboard row editing at 320–1366px',async()=>{
     await check.click();await waitFor(async()=>await total(p)==='0원');
     await check.focus();await p.keyboard.press('Space');await waitFor(async()=>await total(p)==='120,000원');assert.equal(await p.locator('dialog[open]').count(),0);
     await p.keyboard.press('Space');await waitFor(async()=>await total(p)==='0원');
-    await p.locator('#toast').evaluate(e=>e.style.display='none');await p.screenshot({path:'budget-'+width+'.png',fullPage:true});
+    await p.locator('#toast').evaluate(e=>e.style.display='none');if(process.env.WORKSPACE_QA_SCREENSHOTS==='1') await p.screenshot({path:'budget-'+width+'.png',fullPage:true});
   }await p.close();
 });
 

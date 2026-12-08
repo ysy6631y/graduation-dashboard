@@ -1,0 +1,143 @@
+/* Shared finishing rules. Keep the existing layout, font and mint/lilac surfaces. */
+:root {
+  --ui-ink:#3d4249; --ui-secondary:#7c858b; --ui-muted:#8b949a;
+  --ui-focus:#688778; --ui-check:#bcc7ca;
+  --ui-control:44px; --ui-radius-control:22px; --ui-radius-card:14px;
+  --ui-radius-tag:5px; --ui-radius-check:6px;
+  --ui-row-min:80px; --ui-row-pad:16px; --ui-card-pad:20px;
+  --ui-body:14px; --ui-meta:12px; --ui-leading:22px;
+}
+#app:not(.auth-screen)>header {
+  position:sticky; top:0; z-index:30; align-self:start;
+  height:64px; padding-inline:clamp(24px,2.5vw,48px);
+  background:rgba(255,255,255,.58); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  border:0; border-radius:0; box-shadow:none;
+}
+.header-navigation { gap:28px; }
+.desktop-navigation { gap:4px; }
+.top-nav-link { padding-inline:12px; color:#7c858b; font-size:13px; line-height:20px; }
+.top-nav-link[aria-current=page] { color:#34433d; font-weight:600; }
+.top-nav-link:hover { background:transparent; color:#34433d; }
+#app .header-right { gap:16px; }
+#app .profile-button,#app .header-settings { width:40px; height:44px; min-height:44px; padding:4px; }
+#app .team-profiles { gap:2px; }
+#app .profile-button .avatar { width:30px; height:30px; font-size:10px; }
+#app .header-settings svg,#app .drawer svg,#app .shell-rail svg { width:20px; height:20px; stroke-width:1.5; }
+#app button:disabled { cursor:default; }
+#app:not(.is-loading) button:disabled { opacity:.45; }
+#app button:focus-visible,#app a:focus-visible,#app select:focus-visible,#app input:focus-visible,dialog :focus-visible {
+  outline:2px solid var(--ui-focus); outline-offset:3px;
+}
+#app .titlebar { gap:16px; }
+#app h1 { font-size:26px; line-height:34px; font-weight:600; letter-spacing:-.7px; }
+#app h2 { font-size:18px; line-height:26px; font-weight:500; letter-spacing:-.4px; }
+#app .project-header h3,#app .material-card h3 { font-size:15px; line-height:22px; font-weight:500; }
+#app .project-header { padding-inline:var(--ui-card-pad); }
+#app .project-header>span { font-size:var(--ui-meta); line-height:18px; flex-shrink:0; }
+#app .summary-label,#app .capture-asof { font-size:var(--ui-meta); line-height:18px; color:var(--ui-muted); }
+#app .review-date span { color:var(--ui-secondary); }
+#app .final-summary .quiet { color:var(--ui-secondary); }
+#app .projects { gap:20px; align-items:start; }
+#app .project,#app .material-card,#app .full-list,#app .resources { border-radius:var(--ui-radius-card); }
+/* Automatic rows: the title determines height; fixed controls never compress. */
+#app .task {
+  height:auto!important; min-height:var(--ui-row-min)!important;
+  display:grid; align-items:start; padding:var(--ui-row-pad) var(--ui-card-pad);
+  column-gap:16px; row-gap:6px; grid-template-rows:auto;
+}
+#app .focus-workspace .focus-task.task { height:auto!important; min-height:var(--ui-row-min)!important; padding:var(--ui-row-pad) var(--ui-card-pad); grid-template-columns:24px minmax(0,1fr) 44px 16px; }
+#app .full-list .task { grid-template-columns:24px minmax(0,1fr) 160px 54px 20px; }
+#app .task .task-body { min-width:0; padding:0; align-self:start; line-height:var(--ui-leading); }
+#app .task .task-name {
+  display:block; font-size:var(--ui-body); line-height:var(--ui-leading); font-weight:400;
+  color:var(--ui-ink); white-space:normal; overflow:visible; text-overflow:clip;
+  -webkit-line-clamp:unset; word-break:keep-all; overflow-wrap:anywhere;
+}
+#app .task.done .task-name { color:#a2a5ab; text-decoration:line-through; }
+#app .task-check { position:relative; display:grid; place-items:center; width:44px; height:44px; margin:-11px -10px 0; cursor:pointer; }
+#app .task-check input[type=checkbox] {
+  width:20px; height:20px; min-width:20px; margin:0; padding:0;
+  border:1px solid var(--ui-check); border-radius:var(--ui-radius-check);
+  background:#fff; appearance:none; cursor:pointer;
+}
+#app .task-check input:checked { background:#252e2a; border-color:#252e2a; }
+#app .task-check input:checked::after { content:'✓'; color:white; font-size:14px; line-height:18px; font-weight:400; }
+#app .task-check:hover input:not(:checked) { border-color:#8da499; }
+#app .task-check input:disabled { cursor:default; opacity:.45; }
+#app .task .assignees { margin-top:6px; line-height:24px; min-width:0; align-self:start; }
+#app .full-list .task>.assignees { margin-top:0; }
+#app .task .avatar-stack { flex-wrap:wrap; gap:5px; min-width:0; }
+#app .task .avatar-stack .avatar { width:24px; height:24px; font-size:9px; line-height:1; margin:0; }
+#app .task .unassigned { font-size:12px; line-height:24px; color:var(--ui-muted); }
+#app .task .task-date { margin:0; font-size:12px; line-height:22px; font-weight:400; color:var(--ui-muted); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; align-self:start; }
+#app .task .task-link-cell { margin:0; align-self:start; line-height:22px; }
+#app .task-link { display:inline-flex; justify-content:center; align-items:center; min-width:24px; min-height:32px; margin-top:-5px; font-size:16px; }
+#app .project-label { display:inline-flex; align-items:center; min-height:22px; max-width:100%; padding:2px 7px; border-radius:var(--ui-radius-tag); font-size:11px; line-height:18px; margin:6px 4px 0 0; white-space:normal; overflow-wrap:anywhere; }
+#app .focus-workspace .add-inline,#app .remaining,#app .work-footer button { min-height:40px; font-size:12px; line-height:20px; color:var(--ui-muted); }
+#app .material-card { padding:20px; }
+#app .material-card h3 { display:flex; gap:10px; align-items:center; margin-bottom:12px; }
+.brand-icon { display:block; width:20px; height:20px; object-fit:contain; flex-shrink:0; }
+#app .material-projects>div { min-height:36px; gap:12px; font-size:13px; line-height:20px; }
+#app .material-projects .quiet { min-height:36px; font-size:12px; color:var(--ui-muted); }
+#app .resource-icon { display:grid; place-items:center; background:transparent; width:24px; height:24px; padding:0; border-radius:0; }
+#app .resource { gap:12px; min-height:56px; font-size:14px; }
+#app .resource .quiet { min-height:40px; font-size:12px; color:var(--ui-muted); }
+#app .resource-tabs button,#app .filters button,#app .project-filters button { min-height:40px; font-size:13px; line-height:20px; border-radius:var(--ui-radius-control); }
+#app .task-filters { gap:12px 20px; flex-wrap:wrap; }
+#app .all-events .event { gap:16px; }
+#app .all-events .event strong { font-size:14px; line-height:22px; white-space:normal; overflow-wrap:anywhere; }
+#app .all-events .event p { font-size:12px; line-height:20px; }
+#app .calendar-day { min-height:40px; }
+#app .calendar-legend { font-size:11px; line-height:18px; flex-wrap:wrap; }
+#app .calendar-heading button { min-width:36px; min-height:36px; }
+#app .dday { font-size:12px; line-height:18px; font-weight:500; border-radius:var(--ui-radius-tag); padding:4px 7px; font-variant-numeric:tabular-nums; }
+#app .estimate-summary>strong { font-variant-numeric:tabular-nums; }
+#app .budget-list h2 { font-size:18px; line-height:26px; }
+#app .estimate-title { font-size:14px; line-height:22px; word-break:keep-all; }
+#app .estimate-vendor { font-size:12px; line-height:20px; }
+#app .estimate-price { font-size:14px; line-height:22px; }
+#app .estimate-confirm input[type=checkbox],.quote-dialog .quote-confirm-field input[type=checkbox] { border-radius:var(--ui-radius-check); border-color:var(--ui-check); }
+#app .titlebar .toolbar select,#app .titlebar .toolbar>button.primary,#app #addQuote { height:var(--ui-control); min-height:var(--ui-control); font-size:14px; line-height:20px; border-radius:var(--ui-radius-control); }
+@media(max-width:1100px) {
+  .header-navigation { gap:16px; }
+  .top-nav-link { padding-inline:8px; }
+  #app .full-list .task { grid-template-columns:24px minmax(0,1fr) 116px 48px 20px; }
+}
+@media(max-width:900px) {
+  #app:not(.auth-screen)>header { padding-left:64px; padding-right:16px; }
+  #app:not(.auth-screen) .shell-rail { position:fixed; z-index:31; top:10px; left:12px; }
+  #app .shell-rail .rail-toggle { width:44px; height:44px; padding:12px; }
+  #app .drawer { z-index:50; }
+  #app .shade { z-index:40; }
+  #app .header-right { gap:4px; }
+  #app .team-profiles { gap:0; }
+  #app .profile-button { width:36px; min-width:36px; }
+  #app .focus-workspace .add-inline,#app .remaining { min-height:44px; }
+}
+@media(max-width:700px) {
+  #app .task { padding:16px; column-gap:12px; }
+  #app .focus-workspace .focus-task.task,#app .full-list .task { padding:16px; column-gap:12px; grid-template-columns:24px minmax(0,1fr) 44px 16px; }
+  #app .full-list .task { grid-template-rows:auto auto; }
+  #app .full-list .task-check { grid-column:1; grid-row:1; }
+  #app .full-list .task-body { grid-column:2; grid-row:1; align-self:start; }
+  #app .full-list .task>.assignees { grid-column:2; grid-row:2; margin:0; }
+  #app .full-list .task-date { grid-column:3; grid-row:1; align-self:start; }
+  #app .full-list .task-link-cell { grid-column:4; grid-row:1; }
+  #app .task .assignee-names { display:none; }
+  #app .titlebar { flex-wrap:wrap; }
+  #app .titlebar .toolbar { flex-wrap:wrap; }
+  #app .project-header { padding:16px; }
+  #app .project-header h3 { font-size:15px; }
+  #app .all-events .event { flex-wrap:wrap; padding:16px; }
+  #app .all-events .description { flex-basis:calc(100% - 72px); }
+  #app .estimate-title,#app .estimate-price { font-size:13px; }
+  #app .estimate-vendor { font-size:12px; }
+}
+@media(prefers-reduced-transparency:reduce) {
+  #app:not(.auth-screen)>header { background:rgba(250,251,250,.96); backdrop-filter:none; -webkit-backdrop-filter:none; }
+}
+
+/* Plain spacing separates summary labels from their values. */
+#app .summary-label { display:flex; align-items:baseline; gap:8px; }
+#app .summary-project { font:inherit; font-weight:600; color:var(--ui-ink); }
+#app .summary-event-date { font:inherit; color:inherit; }

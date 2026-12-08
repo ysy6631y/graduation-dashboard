@@ -1,0 +1,74 @@
+/* One navigation surface: direct top-level links on desktop, one drawer on compact screens. */
+#app:not(.auth-screen) { grid-template-columns:minmax(0,1fr); grid-template-rows:64px auto; }
+#app:not(.auth-screen)>header,#app:not(.auth-screen)>main { grid-column:1; }
+#app:not(.auth-screen)>header { display:flex; gap:20px; justify-content:space-between; }
+#app .shell-rail { display:none; }
+.header-navigation { display:flex; align-items:center; gap:32px; min-width:0; height:100%; }
+.workspace-brand { padding:0; border-radius:0; background:transparent; white-space:nowrap; color:#34433d; font-size:14px; font-weight:600; }
+.desktop-navigation { display:flex; align-items:stretch; gap:6px; height:100%; }
+.top-nav-link { position:relative; min-height:44px; padding:0 12px; border-radius:0; background:transparent; color:#58666c; font-size:13px; font-weight:400; white-space:nowrap; }
+.top-nav-link[aria-current=page] { color:#23352c; font-weight:600; }
+.top-nav-link[aria-current=page]::after { content:''; position:absolute; height:2px; left:12px; right:12px; bottom:0; background:#466c58; border-radius:2px; }
+.top-nav-link:hover { color:#23352c; background:rgba(229,237,232,.4); filter:none; }
+.top-nav-link:focus-visible,.workspace-brand:focus-visible,.header-settings:focus-visible { outline:2px solid #466c58; outline-offset:-4px; }
+.header-settings { display:grid; place-items:center; width:40px; height:40px; padding:10px; background:transparent; color:#53655c; }
+.mobile-breadcrumb { display:none; }
+#app .task input[type=checkbox] { border-color:#76858c; }
+#app .task input[type=checkbox]:checked { background:#25342f; border-color:#25342f; }
+@media(min-width:901px) {
+  #app .workspace-summary { padding:12px 0 12px; }
+  #app .titlebar { margin-bottom:6px; }
+  #app .focus-workspace .project-header { min-height:50px; padding:14px 16px; }
+  #app .focus-workspace .focus-task.task { height:80px!important; min-height:80px!important; padding:12px 20px; gap:16px; }
+  #app .focus-task .task-name { font-size:14px; line-height:21px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #app .focus-task .assignees { margin-top:8px; line-height:26px; }
+  #app .focus-task .avatar { width:26px; height:26px; font-size:9px; }
+  #app .focus-workspace .add-inline { margin:2px 8px; padding:9px; }
+  #app .focus-workspace .remaining { padding:7px 12px; }
+  #app .work-footer { margin-top:6px; }
+}
+@media(min-width:1200px) {
+  #app .focus-workspace,#app .workspace-summary { grid-template-columns:minmax(0,1fr) 300px; gap:24px; }
+  #app .work-materials>h2 { margin-bottom:14px; }
+}
+@media(min-width:901px) and (max-width:1100px) {
+  .header-navigation { gap:18px; }
+  .top-nav-link { padding-left:8px; padding-right:8px; font-size:12px; }
+  #app>header { gap:12px; }
+  #app .team-profiles { gap:4px; }
+  #app .profile-button .avatar { width:28px; height:28px; }
+}
+@media(max-width:900px) {
+  #app .desktop-navigation,#app .workspace-brand,#app .header-settings { display:none; }
+  #app .mobile-breadcrumb { display:flex; }
+  #app:not(.auth-screen)>header { height:64px; padding-left:64px; }
+  #app:not(.auth-screen) .shell-rail { display:block; position:absolute; top:14px; left:14px; padding:0; z-index:2; }
+  #app .shell-rail .rail-toggle { width:36px; height:36px; padding:8px; }
+  #app .drawer { display:flex; flex-direction:column; }
+  #app .drawer .mobile-settings { display:grid; place-items:center; margin-top:auto; flex-shrink:0; width:44px; height:44px; padding:12px; background:transparent; color:#495c54; }
+  #app .header-right { gap:8px; }
+}
+
+.capture-asof { font-size:12px; color:#929aa1; white-space:nowrap; }
+@media(max-width:900px) {
+  #app .focus-task.task { height:auto!important; min-height:80px!important; }
+  #app .focus-task .task-name { display:block; overflow:visible; white-space:normal; -webkit-line-clamp:unset; overflow-wrap:break-word; word-break:keep-all; }
+}
+
+/* Shared toolbar control sizing; emphasis is expressed through fill, not height. */
+#app .titlebar .toolbar select,
+#app .titlebar .toolbar > button.primary {
+  box-sizing:border-box; height:44px; min-height:44px;
+  font-size:14px; line-height:20px; border-radius:22px;
+}
+#app .titlebar .toolbar select { padding:0 38px 0 16px; color:#697277; background-color:#fafbfb; }
+#app .titlebar .toolbar > button.primary { padding:0 18px; white-space:nowrap; }
+#app .titlebar .toolbar { align-items:center; gap:10px; }
+#app .task-date { font-variant-numeric:tabular-nums; }
+#app .drawer { overscroll-behavior:contain; }
+#app button,#app select { touch-action:manipulation; }
+@media(max-width:900px) {
+  #app .profile-button { min-width:40px; min-height:40px; }
+  #app .team-profiles { gap:0; }
+  #app .focus-workspace .add-inline,#app .focus-workspace .remaining { min-height:44px; }
+}

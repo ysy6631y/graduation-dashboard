@@ -21,8 +21,8 @@ async function reset(data = {}) {
 const task = (title, extra = {}) => ({id: crypto.randomUUID(), title, project: '리비두비', assignees: ['이유진'], dueMode: 'custom', due: '2026-10-21', done: false, link: '', ...extra});
 const review = (extra = {}) => ({id: crypto.randomUUID(), title: '팀 컨펌', kind: 'review', project: '', date: '2026-10-23', ...extra});
 async function go(page, view) {
-  await page.getByRole('button', {name: '메뉴 열기', exact: true}).click();
-  await page.locator('.drawer').getByRole('button', {name: view, exact: true}).click();
+  if(await page.locator('.desktop-navigation').isVisible())await page.locator('.desktop-navigation').getByRole('button',{name:view,exact:true}).click();
+  else {await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();await page.locator('.drawer').getByRole('button',{name:view,exact:true}).click();}
 }
 async function openPage(view = '홈', viewport = {width: 1366, height: 768}) {
   const page = await browser.newPage({viewport}); page.setDefaultTimeout(10000);
@@ -114,7 +114,7 @@ test('event ranges cover every included day; same-day defaults and reversed date
   assert.equal(event.startDate,event.endDate);assert.equal(event.date,'2026-10-25');
   await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'＋ 일정 등록',exact:true}).click();
   assert.equal(await page.locator('dialog').evaluate(el=>el.scrollWidth>el.clientWidth),false);
-  await page.screenshot({path:'event-range-mobile.png',fullPage:true});await page.close();
+  if(process.env.WORKSPACE_QA_SCREENSHOTS==='1') await page.screenshot({path:'event-range-mobile.png',fullPage:true});await page.close();
 });
 
 test('ranges cross months and years; review and exhibition D-days use their intended dates', async () => {
@@ -236,7 +236,7 @@ test('required fields, unassigned work, duplicate notice and optional link are u
   const saved = (await workspace()).tasks.find(t => t.project === '룸');
   assert.deepEqual(saved.assignees, []); assert.equal(saved.link, '');assert.equal(saved.due, '');
   assert.ok(await page.locator('.room .unassigned').isVisible());
-  assert.equal(await page.locator('.room').getByRole('button',{name:'같은 작업',exact:true}).locator('..').locator('.task-date').textContent(),'');await page.close();
+  assert.equal(await page.locator('.room').getByRole('button',{name:'같은 작업',exact:true}).locator('..').locator('.task-date').textContent(),'미정');await page.close();
 });
 
 test('home and all tasks prioritize unfinished dated, unfinished undated, then completed work',async()=>{
@@ -254,14 +254,14 @@ test('many tasks stay compact and later added work is shown in task status', asy
     await page.setViewportSize(viewport); await page.reload(); await page.locator('.project .task').first().waitFor();
     await page.evaluate(() => document.fonts.ready);
     const layout=await page.evaluate(() => ({height:innerHeight,scroll:document.documentElement.scrollHeight,width:innerWidth}));
-    assert.ok(layout.scroll > layout.height, JSON.stringify(layout));
-    assert.equal(await page.locator('.task').count(),16);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    assert.equal(await page.locator('.task').count(),12);
     for(const project of ['.project:not(.room)','.project.room']){
       const metrics=await page.locator(project+' .task').first().evaluate(el=>{const style=getComputedStyle(el);return {gap:parseFloat(style.columnGap),padding:style.paddingLeft,height:el.getBoundingClientRect().height}});
-      assert.equal(metrics.gap,16);assert.equal(metrics.padding,'20px');assert.equal(metrics.height,viewport.height===768?72:80);
+      assert.equal(metrics.gap,16);assert.equal(metrics.padding,'20px');assert.ok(metrics.height>=80);
       assert.equal(await page.locator(project).evaluate(el=>el.scrollHeight>el.clientHeight),false);
     }
-    await page.screenshot({path:'home-eight-'+viewport.width+'.png',fullPage:true});
+    if(process.env.WORKSPACE_QA_SCREENSHOTS==='1') await page.screenshot({path:'home-eight-'+viewport.width+'.png',fullPage:true});
   }
   await go(page,'작업 현황');await page.getByRole('button',{name:'완료',exact:true}).click();await go(page,'홈');
   await page.locator('.remaining').first().click();
@@ -309,7 +309,7 @@ test('calendar opens the same editor and four resource links can be registered a
   assert.equal(await page.locator('[name=due]').inputValue(), '2026-10-21');
   await page.getByRole('button', {name: '닫기', exact: true}).click(); await go(page, '자료실');
   for (const type of ['Figma', 'Google Drive']) {
-    await page.getByRole('button', {name: type === 'Figma' ? 'Figma' : 'Drive', exact: true}).click();
+    await page.getByRole('button', {name: type, exact: true}).click();
     for (const project of ['리비두비', '룸']) {
       await page.getByRole('button', {name: project + ' ' + type + ' 등록', exact: true}).click();
       await page.locator('[name=url]').fill('https://example.com/' + encodeURIComponent(project + type)); await finish(page, '저장하기');
@@ -351,23 +351,27 @@ test('example UI is removed and old samples stay hidden; responsive menus and fo
   assert.ok((await workspace()).tasks.some(t => t.id === example.id && t.demo));
   for (const viewport of [{width: 1366, height: 768}, {width: 768, height: 1024}, {width: 390, height: 844}, {width: 320, height: 740}]) {
     await page.setViewportSize(viewport);
-    await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
-    assert.equal(await page.locator('main').evaluate(el=>el.inert),true);
-    const lastMenuButton=viewport.width<=600?'#mobileSettings':'.drawer [data-view="자료실"]';
-    await page.keyboard.press('Shift+Tab');assert.equal(await page.locator(lastMenuButton).evaluate(el=>el===document.activeElement),true);
-    await page.keyboard.press('Tab');assert.equal(await page.locator('#closeMenu').evaluate(el=>el===document.activeElement),true);
-    await page.keyboard.press('Escape');assert.equal(await page.locator('main').evaluate(el=>el.inert),false);
-    if(viewport.width<=600){
+    if(viewport.width<=900){
+      assert.equal(await page.locator('.desktop-navigation').isVisible(),false);
+      await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
+      assert.equal(await page.locator('main').evaluate(el=>el.inert),true);
+      await page.keyboard.press('Shift+Tab');assert.equal(await page.locator('#mobileSettings').evaluate(el=>el===document.activeElement),true);
+      await page.keyboard.press('Tab');assert.equal(await page.locator('#closeMenu').evaluate(el=>el===document.activeElement),true);
+      await page.keyboard.press('Escape');assert.equal(await page.locator('main').evaluate(el=>el.inert),false);
       assert.equal(await page.locator('#settings').isVisible(),false);
       await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
       const settings=page.locator('#mobileSettings');
-      assert.equal(await settings.innerText(),'');
       assert.ok((await settings.boundingBox()).height>=44);
       await settings.click();await page.locator('dialog[open]').waitFor();
       assert.equal(await page.locator('.drawer').count(),0);
       await page.getByRole('button',{name:'닫기',exact:true}).click();
       assert.equal(await page.locator('#menu').evaluate(el=>el===document.activeElement),true);
-    }else assert.equal(await page.locator('#settings').isVisible(),true);
+    }else{
+      assert.equal(await page.locator('#menu').isVisible(),false);
+      assert.equal(await page.locator('.desktop-navigation').isVisible(),true);
+      assert.equal(await page.locator('.drawer').count(),0);
+      assert.equal(await page.locator('#settings').isVisible(),true);
+    }
     for (const view of ['작업 현황', '전체 일정', '자료실', '홈']) {
       await go(page, view); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       assert.equal(await page.locator('#demo, .sample-badge').count(),0);
@@ -376,7 +380,7 @@ test('example UI is removed and old samples stay hidden; responsive menus and fo
     await page.locator('[data-add]').first().click();
     assert.equal(await page.locator('dialog').evaluate(el => el.scrollWidth > el.clientWidth), false);
     assert.equal(await page.locator('dialog').evaluate(el => el.getBoundingClientRect().width > innerWidth), false);
-    if ([1366, 390].includes(viewport.width)) await page.screenshot({path: 'task-form-' + viewport.width + '.png', fullPage: true});
+    if ([1366, 390].includes(viewport.width)) if(process.env.WORKSPACE_QA_SCREENSHOTS==='1') await page.screenshot({path: 'task-form-' + viewport.width + '.png', fullPage: true});
     await page.getByRole('button', {name: '취소', exact: true}).click();
   }
   assert.equal((await workspace()).tasks.length, 2); await page.close();
@@ -551,7 +555,7 @@ test('production bundle supports invite-name entry without email and rejects mis
   }finally{await page.close();await new Promise(resolve=>staticServer.close(resolve))}
 });
 
-test('capture eight project tasks and the working more transition with isolated preview data',async()=>{
+test('capture six project tasks and the working more transition with isolated preview data',async()=>{
   const titles={
     '리비두비':['패키지 메인 시안','패키지 뒷면 정보 정리','브랜드 컬러 최종 확인','일러스트 에셋 정리','리플릿 레이아웃','제품 목업 제작','인쇄 사양 확인','전시 패널 디자인','발주 파일 점검','최종 인쇄 파일 전달'],
     '룸':['메인 화면 인터랙션','온보딩 흐름 정리','공간 모델링 수정','서비스 소개 영상','프로토타입 연결','인터뷰 결과 반영','전시 영상 자막','발표 자료 레이아웃','모바일 화면 점검','최종 프로토타입 공유'],
@@ -561,22 +565,22 @@ test('capture eight project tasks and the working more transition with isolated 
   const page=await openPage('홈',{width:1440,height:1000});
   await page.evaluate(()=>document.fonts.ready);
   for(const selector of ['.project:not(.room)','.project.room']){
-    assert.equal(await page.locator(selector+' .task').count(),8);
-    assert.equal(await page.locator(selector+' .remaining').textContent(),'2개 더 보기');
+    assert.equal(await page.locator(selector+' .task').count(),6);
+    assert.equal(await page.locator(selector+' .remaining').textContent(),'더보기');
   }
-  await page.screenshot({path:'home-eight-preview.png',fullPage:true});
+  if(process.env.WORKSPACE_QA_SCREENSHOTS==='1') await page.screenshot({path:'home-eight-preview.png',fullPage:true});
   await page.locator('.project:not(.room) .remaining').click();
   assert.equal(await page.locator('.filters .active').textContent(),'전체');
   assert.equal(await page.locator('.full-list .task').count(),10);
   assert.equal(await page.locator('[data-project-filter="리비두비"]').getAttribute('aria-pressed'),'true');
   assert.ok(await page.getByRole('button',{name:'발주 파일 점검',exact:true}).isVisible());
   assert.ok(await page.getByRole('button',{name:'최종 인쇄 파일 전달',exact:true}).isVisible());
-  await page.screenshot({path:'tasks-more-preview.png',fullPage:true});
+  if(process.env.WORKSPACE_QA_SCREENSHOTS==='1') await page.screenshot({path:'tasks-more-preview.png',fullPage:true});
   await go(page,'홈');await page.locator('.project.room .remaining').click();
   assert.equal(await page.locator('[data-project-filter="룸"]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('.full-list .task').count(),10);
   assert.ok((await page.locator('.full-list .project-label').allTextContents()).every(label=>label==='룸'));
-  await page.screenshot({path:'tasks-room-preview.png',fullPage:true});
+  if(process.env.WORKSPACE_QA_SCREENSHOTS==='1') await page.screenshot({path:'tasks-room-preview.png',fullPage:true});
   await page.close();
 });
 
@@ -632,5 +636,45 @@ test('mobile drawer settings exports a readable backup without changing workspac
   assert.deepEqual(backup.events,before.events);
   assert.deepEqual(backup.links,before.links);
   assert.deepEqual(await workspace(),before);
+  await page.close();
+});
+
+ test('desktop navigation is direct and marks the current page; compact menu closes fully and project review label is explicit',async()=>{
+  await reset({events:[review({project:'룸',title:'룸 컨펌'})],tasks:[task('검토 작업')]});
+  const p=await openPage('홈',{width:1440,height:900});
+  assert.equal(await p.locator('.desktop-navigation button').count(),5);
+  assert.equal(await p.locator('.desktop-navigation [aria-current=page]').innerText(),'홈');
+  assert.match(await p.locator('.summary-label').first().innerText(),/룸/);
+  await p.locator('.desktop-navigation').getByRole('button',{name:'작업 현황',exact:true}).click();
+  assert.equal(await p.locator('.desktop-navigation [aria-current=page]').innerText(),'작업 현황');
+  assert.equal(await p.locator('.drawer').count(),0);
+  await p.setViewportSize({width:390,height:844});
+  await p.locator('#menu').click();await p.locator('#closeMenu').click();
+  assert.equal(await p.locator('.drawer').count(),0);
+  assert.equal(await p.locator('.desktop-navigation').isVisible(),false);
+  await p.close();
+});
+
+test('flexible task rows preserve full content and first-line controls across pages and widths',async()=>{
+  const title='긴 작업명이 두 줄 이상으로 표시되어도 날짜와 체크박스가 밀리지 않는지 확인하는 전시 패널 제작 및 최종 검토';
+  await reset({events:[review()],tasks:[task(title,{assignees:team}),task('담당자와 마감이 없는 작업',{assignees:[],due:''}),task('완료된 작업',{done:true})]});
+  const page=await openPage();
+  for(const width of [1440,1024,768,390,320]){
+    await page.setViewportSize({width,height:844});
+    for(const view of ['홈','작업 현황']){
+      await go(page,view);
+      if(view==='작업 현황')await page.locator('[data-filter="전체"]').click();
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+      const row=page.locator('.task').filter({has:page.locator('.task-name',{hasText:title})});
+      assert.equal(await row.locator('.avatar').count(),4);
+      const metrics=await row.evaluate(el=>{const name=el.querySelector('.task-name'),date=el.querySelector('.task-date'),check=el.querySelector('input'),label=el.querySelector('.task-check');return {nameTop:name.getBoundingClientRect().top,dateTop:date.getBoundingClientRect().top,checkCenter:check.getBoundingClientRect().top+check.getBoundingClientRect().height/2,nameCenter:name.getBoundingClientRect().top+11,nameFits:name.scrollHeight<=name.clientHeight+1&&name.scrollWidth<=name.clientWidth+1,labelWidth:label.getBoundingClientRect().width,rowFits:el.scrollHeight<=el.clientHeight+1}});
+      assert.equal(metrics.nameFits,true);assert.equal(metrics.rowFits,true);assert.ok(Math.abs(metrics.nameTop-metrics.dateTop)<2);assert.ok(Math.abs(metrics.checkCenter-metrics.nameCenter)<2);assert.ok(metrics.labelWidth>=44);
+      const undated=page.locator('.task').filter({hasText:'담당자와 마감이 없는 작업'});assert.equal(await undated.locator('.unassigned').innerText(),'미정');assert.equal(await undated.locator('.task-date').innerText(),'미정');
+    }
+  }
+  await page.setViewportSize({width:1440,height:600});await go(page,'작업 현황');
+  await page.evaluate(()=>scrollTo(0,200));
+  assert.equal(await page.locator('#app>header').evaluate(el=>Math.round(el.getBoundingClientRect().top)),0);
+  assert.match(await page.locator('#app>header').evaluate(el=>getComputedStyle(el).backdropFilter),/blur\(20px\)/);
   await page.close();
 });
