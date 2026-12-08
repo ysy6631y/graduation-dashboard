@@ -690,6 +690,6 @@ test('phone toolbar stays below title and keeps filter and add action on one lin
     }
   }
   await p.setViewportSize({width:1440,height:1000});await go(p,'홈');
-  const ratio=await p.evaluate(()=>document.querySelector('.review-work').getBoundingClientRect().width/document.querySelector('.work-materials').getBoundingClientRect().width);assert.ok(Math.abs(ratio-2)<.01);
+  const ratio=await p.evaluate(()=>document.querySelector('.review-work').getBoundingClientRect().width/document.querySelector('.work-materials').getBoundingClientRect().width);assert.ok(Math.abs(ratio-2.5)<.01);
   await p.close();
 });

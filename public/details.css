@@ -152,5 +152,5 @@
 
 /* Restore the original work/material balance on wide screens. */
 @media(min-width:1200px) {
-  #app .focus-workspace,#app .workspace-summary { grid-template-columns:minmax(0,2fr) minmax(300px,1fr); gap:24px; }
+  #app .focus-workspace,#app .workspace-summary { grid-template-columns:minmax(0,2.5fr) minmax(300px,1fr); gap:24px; }
 }
